@@ -4,11 +4,9 @@ A Laravel and Vue application for a thesis demonstration of school football comp
 
 ## Project documents
 
-- [Project brief](docs/project-brief.md)
-- [Functional requirements](docs/requirements.md)
-- [Demo walkthrough](docs/demo-walkthrough.md)
+The planning documents are kept in the sibling `../docs/` folder in the thesis workspace, outside this application repository. Start with the [documentation index](../docs/README.md) when working in that workspace.
 
-The application is currently at the starter-kit stage. The football workflows and sample accounts described in the documents are planned work, not completed features.
+The application is currently at the starter-kit stage. The football workflows and sample accounts described in the planning documents are planned work, not completed features. Follow the external documentation's implementation plan when feature work begins.
 
 ## Local setup
 
