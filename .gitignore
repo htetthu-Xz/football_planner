@@ -43,3 +43,8 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+.env.testing
+
+# Local QA screenshots (may contain temporary account information)
+/storage/username-qa-*.png

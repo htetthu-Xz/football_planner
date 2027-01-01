@@ -2,116 +2,77 @@
 
 namespace App\Providers;
 
-/* @chisel-registration */
-
-use App\Actions\Fortify\CreateNewUser;
-/* @end-chisel-registration */
-use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Requests\FootballLoginRequest;
+use App\Models\User;
+use App\Services\Username;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
-use Laravel\Fortify\Features;
+use Laravel\Fortify\Contracts\LoginResponse;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Http\Requests\LoginRequest;
 
 class FortifyServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        //
+        Fortify::ignoreRoutes();
+        $this->app->bind(LoginRequest::class, FootballLoginRequest::class);
+        $this->app->singleton(LoginResponse::class, fn () => new class implements LoginResponse
+        {
+            public function toResponse($request)
+            {
+                $request->session()->forget('url.intended');
+
+                return redirect()->route($request->user()->must_change_password ? 'password.initial.edit' : 'dashboard');
+            }
+        });
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        $this->configureActions();
-        $this->configureViews();
-        $this->configureRateLimiting();
-    }
+        Fortify::loginView(fn () => Inertia::render('auth/SignIn'));
+        Fortify::authenticateUsing(function (Request $request) {
+            $request->merge(['remember' => false]);
+            $username = Username::normalize((string) $request->input('username'));
+            $user = User::where('username', $username)->first();
+            // An account's status and existence are not disclosed by credential errors.
+            if ($user && Hash::check((string) $request->input('password'), $user->password) && $user->is_active && $user->seasonAccessAllowed()) {
+                return $user;
+            }
+            if (! $user) {
+                Hash::check((string) $request->input('password'), '$2y$12$7x/67I8rPDUI9agOtBO6c.FvC5nEJqoQbX88TA2P8Ui0cVh3mLXjq');
+            }
 
-    /**
-     * Configure Fortify actions.
-     */
-    private function configureActions(): void
-    {
-        Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
-        /* @chisel-registration */
-        Fortify::createUsersUsing(CreateNewUser::class);
-        /* @end-chisel-registration */
-    }
-
-    /**
-     * Configure Fortify views.
-     */
-    private function configureViews(): void
-    {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/Login', [
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
-            'status' => $request->session()->get('status'),
-        ]));
-
-        Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/ResetPassword', [
-            'email' => $request->email,
-            'token' => $request->route('token'),
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
-        ]));
-
-        Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/ForgotPassword', [
-            'status' => $request->session()->get('status'),
-        ]));
-
-        /* @chisel-email-verification */
-        Fortify::verifyEmailView(fn (Request $request) => Inertia::render('auth/VerifyEmail', [
-            'status' => $request->session()->get('status'),
-        ]));
-        /* @end-chisel-email-verification */
-
-        /* @chisel-registration */
-        Fortify::registerView(fn () => Inertia::render('auth/Register', [
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
-        ]));
-        /* @end-chisel-registration */
-
-        /* @chisel-2fa */
-        Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/TwoFactorChallenge'));
-        /* @end-chisel-2fa */
-
-        /* @chisel-password-confirmation */
-        Fortify::confirmPasswordView(fn () => Inertia::render('auth/ConfirmPassword'));
-        /* @end-chisel-password-confirmation */
-    }
-
-    /**
-     * Configure rate limiting.
-     */
-    private function configureRateLimiting(): void
-    {
-        /* @chisel-2fa */
-        RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
+            return null;
         });
-        /* @end-chisel-2fa */
-
-        RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
-
-            return Limit::perMinute(5)->by($throttleKey);
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by((is_string($request->input('username')) ? Username::normalize($request->input('username')) : 'invalid').'|'.$request->ip()));
+        Event::listen(Login::class, function (Login $event) {
+            $request = request();
+            if (! $request->hasSession()) {
+                return;
+            }
+            $user = $event->user;
+            if (! $user instanceof User) {
+                return;
+            }
+            $request->session()->put('auth_version', $user->auth_version);
+            $locale = $request->session()->get('locale');
+            $theme = $request->session()->get('theme');
+            if (in_array($locale, ['en', 'my'], true)) {
+                $user->locale = $locale;
+            }
+            if (in_array($theme, ['light', 'dark'], true)) {
+                $user->theme = $theme;
+            }
+            if ($user->isDirty()) {
+                $user->save();
+            }
         });
-
-        /* @chisel-passkeys */
-        RateLimiter::for('passkeys', function (Request $request) {
-            return Limit::perMinute(10)->by(
-                ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),
-            );
-        });
-        /* @end-chisel-passkeys */
     }
 }

@@ -3,14 +3,16 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Laravel\Fortify\Features;
 
 abstract class TestCase extends BaseTestCase
 {
-    protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
+    public function createApplication()
     {
-        if (! Features::enabled($feature)) {
-            $this->markTestSkipped($message ?? "Fortify feature [{$feature}] is not enabled.");
+        $app = parent::createApplication();
+        if (config('database.default') !== 'mysql' || config('database.connections.mysql.database') !== 'football_planner_test' || config('database.connections.mysql.username') !== 'football_test') {
+            throw new \RuntimeException('Refusing tests outside dedicated football_planner_test MySQL database.');
         }
+
+        return $app;
     }
 }

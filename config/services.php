@@ -1,6 +1,9 @@
 <?php
 
+$localTls = require base_path('bootstrap/reverb-local-tls.php');
+
 return [
+    'reverb_public' => ['host' => env('REVERB_PUBLIC_HOST'), 'port' => (int) env('REVERB_PUBLIC_PORT', 8080), 'scheme' => $localTls ? 'https' : env('REVERB_PUBLIC_SCHEME', 'http')],
 
     /*
     |--------------------------------------------------------------------------

@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'required' => ':attribute ထည့်သွင်းရန် လိုအပ်ပါသည်။',
+    'regex' => ':attribute ပုံစံ မမှန်ကန်ပါ။',
+    'email' => 'မှန်ကန်သော အီးမေးလ်လိပ်စာ ထည့်ပါ။',
+    'string' => ':attribute သည် စာသားဖြစ်ရပါမည်။',
+    'max' => ['numeric' => ':attribute သည် :max ထက် မကျော်ရပါ။', 'array' => ':attribute သည် :max ခုထက် မကျော်ရပါ။', 'string' => ':attribute သည် :max လုံးထက် မပိုရပါ။'],
+    'min' => ['numeric' => ':attribute သည် အနည်းဆုံး :min ဖြစ်ရမည်။', 'array' => ':attribute အနည်းဆုံး :min ခု ရှိရမည်။', 'string' => ':attribute သည် အနည်းဆုံး :min လုံးရှိရပါမည်။'],
+    'unique' => 'ဤ :attribute ကို အသုံးပြုပြီးဖြစ်ပါသည်။',
+    'in' => 'မှန်ကန်သော :attribute ရွေးပါ။',
+    'boolean' => 'မှန်ကန်သော အခြေအနေ ရွေးပါ။',
+    'confirmed' => 'စကားဝှက် အတည်ပြုချက် မကိုက်ညီပါ။',
+    'different' => 'စကားဝှက်အသစ်သည် လက်ရှိစကားဝှက်နှင့် မတူရပါ။',
+    'password' => ['letters' => 'အက္ခရာ ပါဝင်ရပါမည်။', 'numbers' => 'ဂဏန်း ပါဝင်ရပါမည်။', 'mixed' => 'စာလုံးကြီးနှင့် အသေး ပါဝင်ရပါမည်။', 'symbols' => 'သင်္ကေတ ပါဝင်ရပါမည်။', 'uncompromised' => 'အခြားစကားဝှက်ကို သုံးပါ။'],
+    'integer' => ':attribute သည် ကိန်းပြည့်ဖြစ်ရမည်။',
+    'date' => 'မှန်ကန်သော ရက်စွဲကို ထည့်ပါ။',
+    'date_format' => ':attribute အတွက် မှန်ကန်သော ရက်စွဲနှင့် အချိန်ကို ထည့်ပါ။',
+    'after_or_equal' => ':attribute သည် :date နှင့် တူညီရမည် သို့မဟုတ် နောက်ကျရမည်။',
+    'required_if' => ':attribute ကို ထည့်ရန်လိုအပ်ပါသည်။',
+    'exists' => 'ရွေးချယ်ထားသော :attribute မရှိပါ။',
+    'array' => ':attribute စာရင်းပုံစံ မမှန်ကန်ပါ။',
+    'present' => ':attribute လိုအပ်ပါသည်။',
+    'gte' => ['numeric' => ':attribute သည် :value ထက် မနည်းရပါ။'],
+    'lte' => ['numeric' => ':attribute သည် :value ထက် မကျော်ရပါ။'],
+    'attributes' => ['season_id' => 'ပညာသင်နှစ်', 'username' => 'အသုံးပြုသူအမည်', 'student_key' => 'ကျောင်းသားနံပါတ်', 'school_email' => 'ကျောင်းအီးမေးလ်', 'class_label' => 'နှစ် / အတန်း', 'full_name' => 'အမည်အပြည့်အစုံ', 'starts_on' => 'စတင်ရက်', 'ends_on' => 'ပြီးဆုံးရက်', 'registration_deadline' => 'စာရင်းတင်ရန် နောက်ဆုံးရက်', 'min_roster' => 'အနည်းဆုံး ကစားသမားဦးရေ', 'max_roster' => 'အများဆုံး ကစားသမားဦးရေ', 'players_per_side' => 'ကွင်းတွင်း ကစားသမားဦးရေ', 'substitutes_limit' => 'အရန်ကစားသမားဦးရေ', 'reason' => 'အကြောင်းပြချက်', 'members.*.student_key' => 'ကျောင်းသားနံပါတ်', 'members.*.school_email' => 'ကျောင်းအီးမေးလ်', 'members.*.full_name' => 'အမည်', 'members.*.class_label' => 'နှစ် / အတန်း', 'members.*.jersey_number' => 'ကျောနံပါတ်', 'members.*.position' => 'ကစားသည့်နေရာ', 'name' => 'အမည်', 'email' => 'အီးမေးလ်', 'role' => 'တာဝန်', 'password' => 'စကားဝှက်', 'current_password' => 'လက်ရှိစကားဝှက်', 'password_confirmation' => 'စကားဝှက်အတည်ပြုချက်', 'q' => 'ရှာဖွေမှု', 'status' => 'အခြေအနေ', 'locale' => 'ဘာသာစကား', 'theme' => 'အသွင်အပြင်', 'is_active' => 'အကောင့်အခြေအနေ'],
+];

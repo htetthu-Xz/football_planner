@@ -16,7 +16,7 @@ return [
     */
 
     'ssr' => [
-        'enabled' => true,
+        'enabled' => false,
         'url' => 'http://127.0.0.1:13714',
         // 'bundle' => base_path('bootstrap/ssr/ssr.mjs'),
 
@@ -60,6 +60,9 @@ return [
     | attempts to locate the component as a file relative to the paths.
     |
     */
+
+    'history' => ['encrypt' => true],
+    'devtools' => ['enabled' => false],
 
     'testing' => [
 

@@ -1,42 +1,18 @@
-import { createInertiaApp } from '@inertiajs/vue3';
-import { initializeTheme } from '@/composables/useAppearance';
-import AppLayout from '@/layouts/AppLayout.vue';
-import AuthLayout from '@/layouts/AuthLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
-import { initializeFlashToast } from '@/lib/flashToast';
+import { createInertiaApp, router } from '@inertiajs/vue3';
+import { useNoticeCenter, type Realtime } from '@/composables/useNoticeCenter';
+const notices=useNoticeCenter();
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
-
+const apply = (props: Record<string, unknown>) => {
+    const theme = props.theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.lang = props.locale === 'my' ? 'my' : 'en';
+    const user=(props.auth as {user?:{id:number;must_change_password?:boolean}|null}|undefined)?.user;
+    if(user && !user.must_change_password)notices.start(user.id,(props.realtime as Realtime|null)??null);
+    else notices.stop();
+};
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
-    layout: (name) => {
-        switch (true) {
-            case name === 'Welcome':
-                return null;
-            case name.startsWith('auth/'):
-                return AuthLayout;
-            case name.startsWith('settings/'):
-                return [AppLayout, SettingsLayout];
-            default:
-                return AppLayout;
-        }
-    },
-    withApp: (app) => {
-        app.directive('focus', {
-            mounted: (el: HTMLElement, shouldFocus) => {
-                if (shouldFocus.value !== false) {
-                    el.focus();
-                }
-            },
-        });
-    },
-    progress: {
-        color: '#4B5563',
-    },
+    title: (title) => (title ? title + ' | UCSH Football' : 'UCSH Football'),
+    progress: { color: '#16754C', showSpinner: false },
 });
-
-// This will set light / dark mode on page load...
-initializeTheme();
-
-// This will listen for flash toast data from the server...
-initializeFlashToast();
+router.on('navigate', (event) => apply(event.detail.page.props));
+router.on('success', (event) => apply(event.detail.page.props));
