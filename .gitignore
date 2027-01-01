@@ -48,3 +48,7 @@ yarn-error.log
 
 # Local QA screenshots (may contain temporary account information)
 /storage/username-qa-*.png
+
+# Never commit extracted database-transfer plaintext
+/database/transfer/*.sql
+/database/transfer/*.txt
